@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#faf5e8">
+  <title>Prompt &amp; Context Engineering</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="presentation.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="layers" viewBox="0 0 40 38">
+        <path d="M20 1 40 10 20 19 0 10Z M0 19 6 16.3 20 22.6 34 16.3 40 19 20 28Z M0 28 6 25.3 20 31.6 34 25.3 40 28 20 37Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+      <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+      <symbol id="notes" viewBox="0 0 24 24"><path d="M5 3h14a1 1 0 0 1 1 1v11l-6 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 21v-6h6M8 8h8m-8 4h5"/></symbol>
+      <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+      <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M3 3v6h6m-6 0a9 9 0 1 1 .5 8"/></symbol>
+    </defs>
+  </svg>
+  <div class="deck">
+    <header class="top">
+      <div class="identity">
+        <svg class="logo" aria-hidden="true"><use href="#layers"/></svg>
+        Modèles de langage
+      </div>
+      <nav class="tools" aria-label="Présentation">
+        <button type="button" id="plan" title="Plan de la présentation (P)" aria-label="Plan de la présentation" aria-haspopup="dialog"><svg class="icon"><use href="#grid"/></svg><span>Plan</span></button>
+        <button type="button" id="speaker" title="Notes et références (N)" aria-label="Notes et références" aria-haspopup="dialog"><svg class="icon"><use href="#notes"/></svg></button>
+        <button type="button" id="fullscreen" title="Plein écran (F)" aria-label="Plein écran"><svg class="icon"><use href="#full"/></svg></button>
+      </nav>
+    </header>
+
+    <main id="slides" aria-label="Diapositives">
+      <section class="slide cover active" data-title="Prompt &amp; Context Engineering">
+        <div class="opening">
+          <h1>Prompt <em>&amp;</em><br>Context<br><i>Engineering</i></h1>
+          <p>Comment guider un modèle de langage pour obtenir une réponse utile et vérifiable&nbsp;?</p>
+        </div>
+        <svg class="composition" viewBox="0 0 600 620" aria-hidden="true">
+          <g id="upper" fill="none" stroke="var(--accent)" stroke-width="3.4"></g>
+          <g id="lower" fill="none" stroke="var(--ink)" stroke-width="3.4"></g>
+        </svg>
+      </section>
+
+      <section class="slide definition" data-theme="dark" data-title="Le Prompt Engineering">
+        <p class="kicker">Première partie &nbsp; / &nbsp; Définition</p>
+        <h2>Le Prompt <i>Engineering</i></h2>
+        <p class="definition-text">Le <strong>Prompt Engineering</strong> consiste à rédiger, tester et améliorer les consignes données à un modèle de langage pour obtenir le résultat attendu.</p>
+        <div class="terms">
+          <div><h3>Qu’est-ce qu’un prompt&nbsp;?</h3><p>C’est le message envoyé au modèle. Il peut contenir une question, des instructions, des exemples et des données.</p></div>
+          <div><h3>Qu’est-ce qu’un LLM&nbsp;?</h3><p>Un grand modèle de langage (<em>Large Language Model</em>) génère du texte en prédisant les unités de texte suivantes.</p></div>
+        </div>
+      </section>
+
+      <section class="slide compare" data-title="Prompt basique et prompt structuré">
+        <p class="kicker">Prompt Engineering &nbsp; / &nbsp; Formulation</p>
+        <h2>Prompt basique ou <i>structuré&nbsp;?</i></h2>
+        <div class="comparison-row">
+          <div><h3>Prompt basique</h3><p>La tâche est indiquée, mais le modèle doit choisir le niveau de détail et la forme.</p></div>
+          <blockquote>«&nbsp;Explique la photosynthèse.&nbsp;»</blockquote>
+        </div>
+        <div class="comparison-row">
+          <div><h3>Prompt structuré</h3><p>La consigne précise le public, les notions à couvrir et le format attendu.</p></div>
+          <blockquote>«&nbsp;Explique la photosynthèse <mark>à un collégien</mark> en <mark>trois phrases</mark>. Précise le rôle de la lumière, de l’eau et du CO₂.&nbsp;»</blockquote>
+        </div>
+      </section>
+
+      <section class="slide anatomy" data-title="Les quatre éléments d’un prompt">
+        <p class="kicker">Prompt Engineering &nbsp; / &nbsp; Composition</p>
+        <div class="line-title"><h2>Les <i>quatre éléments</i> d’un prompt</h2>
+          <button class="action" id="copy-prompt"><svg class="icon"><use href="#copy"/></svg> <span>Copier le prompt</span></button>
+        </div>
+        <dl class="ledger" id="sample">
+          <div><dt>Instruction<small>Quelle tâche réaliser&nbsp;?</small></dt><dd>Résume le texte en conservant les deux idées principales.</dd></div>
+          <div><dt>Contexte<small>Pour qui et dans quel but&nbsp;?</small></dt><dd>Ce résumé servira de fiche de révision à un élève de collège.</dd></div>
+          <div><dt>Données d’entrée<small>Quel contenu traiter&nbsp;?</small></dt><dd>Les océans absorbent une partie du CO₂ présent dans l’air. Ce gaz dissous rend l’eau plus acide.</dd></div>
+          <div><dt>Format de sortie<small>Quelle forme donner au résultat&nbsp;?</small></dt><dd>Écris deux puces, avec une phrase courte par idée.</dd></div>
+        </dl>
+      </section>
+
+      <section class="slide shots" data-title="Zero-shot et few-shot">
+        <p class="kicker">Prompt Engineering &nbsp; / &nbsp; Techniques</p>
+        <h2>Zero-shot <i>et</i> few-shot</h2>
+        <p class="lead">Les deux techniques se distinguent par le nombre d’exemples fournis au modèle.</p>
+        <div class="pair">
+          <div>
+            <h3>Zero-shot</h3>
+            <p>On donne la tâche <strong>sans exemple</strong>. Cette méthode convient quand la consigne suffit à définir le résultat.</p>
+            <blockquote>«&nbsp;Classe l’avis suivant comme positif ou négatif. “Le produit est excellent.”&nbsp;»</blockquote>
+          </div>
+          <div>
+            <h3>Few-shot</h3>
+            <p>On ajoute <strong>quelques exemples</strong> d’entrées et de sorties pour montrer le classement souhaité.</p>
+            <div class="examples">
+              <p>«&nbsp;Très pratique.&nbsp;» <b>Positif</b></p>
+              <p>«&nbsp;Décevant.&nbsp;» <b>Négatif</b></p>
+              <p>«&nbsp;Le produit est excellent.&nbsp;» <b>Positif</b></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide compare techniques" data-title="Chain-of-Thought et prompting structuré">
+        <p class="kicker">Prompt Engineering &nbsp; / &nbsp; Techniques</p>
+        <h2>Raisonnement <i>et structure</i></h2>
+        <div class="comparison-row">
+          <div><h3>Chain-of-Thought</h3><p>Cette technique guide le raisonnement du modèle en décomposant le problème en étapes intermédiaires.</p></div>
+          <div class="worked"><small>Exemple de calcul</small><p>Une remise de 20&nbsp;% sur 150&nbsp;DH représente 30&nbsp;DH.</p><strong>Prix final &nbsp; 150 − 30 = 120&nbsp;DH</strong></div>
+        </div>
+        <div class="comparison-row">
+          <div><h3>Prompting structuré</h3><p>On sépare les consignes, les données et la forme attendue avec des titres, des balises ou des champs.</p></div>
+          <div class="worked"><small>Exemple de consigne</small><p><strong>Tâche</strong> &nbsp; Calculer le prix après remise.</p><p><strong>Données</strong> &nbsp; 150&nbsp;DH et 20&nbsp;% de remise.</p><p><strong>Sortie</strong> &nbsp; Prix final en dirhams.</p></div>
+        </div>
+      </section>
+
+      <section class="slide lab" data-title="Les paramètres de génération">
+        <p class="kicker">Prompt Engineering &nbsp; / &nbsp; Simulation interactive</p>
+        <h2>Les paramètres <i>de génération</i></h2>
+        <p class="lead">Un token est une unité de texte, par exemple un mot ou une partie de mot.</p>
+        <div class="pair">
+          <div class="sliders">
+            <label><span><code>temperature</code> <output id="temp-read"></output></span>Plus elle est élevée, plus les choix sont variés.
+              <input id="temp" type="range" min="0.2" max="2" step="0.1" value="1" aria-label="Température"></label>
+            <label><span><code>top_k</code> <output id="k-read"></output></span>Garde les k tokens les plus probables.
+              <input id="k" type="range" min="1" max="5" value="5" aria-label="Top-k"></label>
+            <label><span><code>top_p</code> <output id="p-read"></output></span>Garde les premiers candidats dont la probabilité cumulée atteint p.
+              <input id="p" type="range" min="0.1" max="1" step="0.05" value="1" aria-label="Top-p"></label>
+            <p><code>max_tokens</code> limite la longueur de la sortie en tokens. Une limite trop basse peut couper la réponse.</p>
+          </div>
+          <div class="plot">
+            <div class="line-title"><p>«&nbsp;Le ciel est <i>…</i>&nbsp;»</p><button class="icon-btn" id="restore" aria-label="Réinitialiser les paramètres" title="Réinitialiser"><svg class="icon"><use href="#reset"/></svg></button></div>
+            <div id="bars" aria-live="polite"></div>
+            <p class="small">Probabilités fictives après filtrage. Les réglages disponibles varient selon le modèle.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide definition" data-theme="dark" data-title="Le Context Engineering">
+        <p class="kicker">Deuxième partie &nbsp; / &nbsp; Définition</p>
+        <h2>Le Context <i>Engineering</i></h2>
+        <p class="definition-text">Le <strong>Context Engineering</strong> consiste à choisir, organiser et actualiser les informations que l’application transmet au modèle à chaque requête.</p>
+        <div class="terms">
+          <div><h3>Pourquoi est-ce important&nbsp;?</h3><p>Une question précise peut recevoir une réponse erronée si le modèle dispose de données incomplètes ou périmées.</p></div>
+          <div><h3>Que fait l’application&nbsp;?</h3><p>Elle retrouve les documents utiles, conserve les échanges pertinents et joint les résultats des outils à la demande.</p></div>
+        </div>
+      </section>
+
+      <section class="slide check" data-title="Prompt et contexte, quelles différences ?">
+        <p class="kicker">Comparaison</p>
+        <h2>Prompt <i>ou</i> contexte&nbsp;?</h2>
+        <p class="lead">Le prompt fait partie du contexte. Les deux approches se complètent.</p>
+        <table aria-label="Différences entre Prompt Engineering et Context Engineering">
+          <thead><tr><th>Critère</th><th>Prompt Engineering</th><th>Context Engineering</th></tr></thead>
+          <tbody>
+            <tr><td>Question principale</td><td>Comment formuler la tâche&nbsp;?</td><td>Quelles informations fournir au modèle&nbsp;?</td></tr>
+            <tr><td>Éléments à ajuster</td><td>Consigne, exemples, contraintes et format de réponse.</td><td>Instructions, historique, mémoire, documents et résultats d’outils.</td></tr>
+            <tr><td>Problème fréquent</td><td>La réponse est trop vague ou mal organisée.</td><td>La réponse repose sur des données dépassées.</td></tr>
+            <tr><td>Correction possible</td><td>Demander un tableau avec trois colonnes précises.</td><td>Fournir la dernière version du document de référence.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="slide sources" data-title="Les composants du contexte">
+        <p class="kicker">Context Engineering &nbsp; / &nbsp; Composants</p>
+        <h2>Les <i>cinq composants</i> du contexte</h2>
+        <dl class="ledger">
+          <div><dt>Consigne système <small>System prompt</small></dt><dd>Définit le rôle du modèle et les règles à suivre.</dd><dd>«&nbsp;Indique les sources utilisées.&nbsp;»</dd></div>
+          <div><dt>Historique</dt><dd>Reprend les échanges utiles de la conversation en cours.</dd><dd>Une définition donnée au message précédent.</dd></div>
+          <div><dt>Mémoire</dt><dd>Rappelle des informations enregistrées pour de futurs échanges.</dd><dd>Une préférence pour les réponses en français.</dd></div>
+          <div><dt>Données externes</dt><dd>Apportent des informations issues de sources identifiées.</dd><dd>Un extrait de cours ou un rapport récent.</dd></div>
+          <div><dt>Résultats des outils</dt><dd>Transmettent le résultat d’une opération ou d’une recherche.</dd><dd>Une moyenne calculée par un tableur.</dd></div>
+        </dl>
+      </section>
+
+      <section class="slide manage" data-title="Sélection, structuration et compression">
+        <p class="kicker">Context Engineering &nbsp; / &nbsp; Méthodes</p>
+        <h2>Comment <i>gérer le contexte&nbsp;?</i></h2>
+        <dl class="ledger">
+          <div><dt>Sélection</dt><dd>Retenir les informations pertinentes, fiables et à jour. Écarter les passages sans rapport avec la demande.<span class="detail"><small>Exemple</small>Extraire le chapitre qui répond à la question.</span></dd></div>
+          <div><dt>Structuration</dt><dd>Distinguer les instructions, les sources et les données pour que le modèle identifie le rôle de chaque partie.<span class="detail"><small>Exemple</small>Regrouper les extraits par source et par date.</span></dd></div>
+          <div><dt>Compression</dt><dd>Résumer les échanges longs en préservant les faits, les contraintes et les exceptions.<span class="detail"><small>Exemple</small>Conserver les décisions prises et les chiffres exacts.</span></dd></div>
+        </dl>
+      </section>
+
+      <section class="slide window" data-title="La fenêtre de contexte">
+        <p class="kicker">Context Engineering &nbsp; / &nbsp; Context window</p>
+        <h2>La fenêtre <i>de contexte</i></h2>
+        <p class="lead">La <strong>fenêtre de contexte</strong> fixe la quantité de tokens qu’un modèle peut traiter en un appel. Dans cet exemple, l’entrée et la réponse se partagent 8&nbsp;000 tokens.</p>
+        <div class="budget">
+          <div class="line-title"><b id="total"></b><span class="mono">Capacité de 8 000 tokens</span></div>
+          <div class="stack" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+          <div class="legend"><span>Consignes <b>500</b></span><span>Historique <b id="history-cost"></b></span><span>Documents <b id="docs-cost"></b></span><span>Réponse prévue <b>1 000</b></span></div>
+        </div>
+        <div class="budget-controls">
+          <div><label for="docs">Volume des documents</label><input type="range" id="docs" min="500" max="6000" step="250" value="4500"></div>
+          <button id="compress" class="toggle action" aria-pressed="false"><span class="toggle-track"></span>Résumer l’historique</button>
+        </div>
+        <p class="balance" id="balance" aria-live="polite"></p>
+        <p class="print-only">En résumant 2 500 tokens d’historique en 500, on libère 2 000 tokens.</p>
+      </section>
+
+      <section class="slide finish" data-theme="dark" data-title="Les bonnes pratiques à retenir">
+        <p class="kicker">Synthèse</p>
+        <h2>Les bonnes pratiques <i>à retenir</i></h2>
+        <ol>
+          <li><strong>Formuler la tâche</strong><span>Préciser l’objectif, le public et la forme de la réponse.</span></li>
+          <li><strong>Choisir le contexte</strong><span>Fournir les sources nécessaires et vérifier leur date.</span></li>
+          <li><strong>Régler la génération</strong><span>Ajuster un paramètre à la fois et réserver assez de tokens pour la réponse.</span></li>
+          <li><strong>Évaluer le résultat</strong><span>Comparer la réponse aux sources et tester les cas où une information manque.</span></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <div class="counter"><b id="position">01</b><span>/</span><span id="count">13</span></div>
+      <nav id="progress" aria-label="Accès direct aux diapositives"></nav>
+      <div class="arrows">
+        <button id="prev" class="circle" title="Diapositive précédente (←)" aria-label="Diapositive précédente" disabled><svg class="icon"><use href="#next"/></svg></button>
+        <button id="forward" class="circle" title="Diapositive suivante (→)" aria-label="Diapositive suivante"><svg class="icon"><use href="#next"/></svg></button>
+      </div>
+    </footer>
+  </div>
+  <dialog id="outline" aria-labelledby="outline-title">
+    <div class="line-title"><h2 id="outline-title">Plan de la <i>présentation</i></h2><button class="circle" data-close aria-label="Fermer le plan"><svg class="icon"><use href="#close"/></svg></button></div>
+    <nav id="jump" aria-label="Plan détaillé"></nav>
+    <p class="help">← → &nbsp; Naviguer &nbsp; · &nbsp; P &nbsp; Plan &nbsp; · &nbsp; N &nbsp; Notes &nbsp; · &nbsp; F &nbsp; Plein écran &nbsp; · &nbsp; Échap &nbsp; Fermer</p>
+  </dialog>
+  <dialog id="notebook" aria-labelledby="note-title">
+    <div class="line-title"><p class="kicker" id="note-number"></p><button class="circle" data-close aria-label="Fermer les notes"><svg class="icon"><use href="#close"/></svg></button></div>
+    <h2 id="note-title"></h2><div id="note-text"></div><div id="references"></div>
+    <div class="note-controls"><button id="earlier" class="action">← Précédente</button><button id="later" class="action">Suivante →</button></div>
+  </dialog>
+  <div class="sr" role="status" id="status"></div>
+</body>
+</html>
